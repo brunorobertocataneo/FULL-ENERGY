@@ -47,6 +47,10 @@ Em sistemas que usam o comando `python3`, execute `python3 -m http.server 8000`.
 | [js/order.js](js/order.js) | Seleção do sabor, resumo e compartilhamento pelo WhatsApp |
 | [assets/img/](assets/img/) | Logo, imagens dos produtos e fundos |
 
+## Testes antes de publicar
+
+Consulte o [checklist de testes manuais](docs/manual-testing.md) para validar o carrossel, o formulário de pedido e a responsividade antes de publicar mudanças.
+
 ## Autor
 
 [Bruno Roberto Cataneo](https://github.com/brunorobertocataneo)
