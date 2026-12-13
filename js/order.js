@@ -79,6 +79,14 @@ form.addEventListener('submit', event => {
     }
 
     const data = new FormData(form);
+    for (const [field, label] of [['nome', 'nome'], ['cidade', 'cidade']]) {
+        if (!data.get(field).trim()) {
+            error.textContent = `Informe ${label === 'nome' ? 'o' : 'a'} ${label}.`;
+            error.hidden = false;
+            form.elements.namedItem(field).focus();
+            return;
+        }
+    }
     const lines = [
         'Olá! Gostaria de fazer um pedido Full Energy.',
         '',
