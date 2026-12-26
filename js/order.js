@@ -15,9 +15,13 @@ document.querySelector('#order-copy').addEventListener('click', async () => {
         }
     } catch {
         if (preview.hidden || orderMessage.textContent !== message) return;
+        const selection = window.getSelection?.();
+        if (!selection) {
+            copyStatus.textContent = 'Selecione o texto do pedido e use a opção Copiar do dispositivo.';
+            return;
+        }
         const range = document.createRange();
         range.selectNodeContents(orderMessage);
-        const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
         copyStatus.textContent = 'Use a opção Copiar do dispositivo para copiar o texto selecionado.';
