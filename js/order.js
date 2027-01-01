@@ -6,15 +6,18 @@ const share = document.querySelector('#order-share');
 const orderMessage = document.querySelector('#order-message');
 const copyStatus = document.querySelector('#copy-status');
 
+let tentativaDeCopia = 0;
+
 document.querySelector('#order-copy').addEventListener('click', async () => {
+    const tentativa = ++tentativaDeCopia;
     const message = orderMessage.textContent;
     try {
         await navigator.clipboard.writeText(message);
-        if (!preview.hidden && orderMessage.textContent === message) {
+        if (tentativa === tentativaDeCopia && !preview.hidden && orderMessage.textContent === message) {
             copyStatus.textContent = 'Pedido copiado.';
         }
     } catch {
-        if (preview.hidden || orderMessage.textContent !== message) return;
+        if (tentativa !== tentativaDeCopia || preview.hidden || orderMessage.textContent !== message) return;
         const selection = window.getSelection?.();
         if (!selection) {
             copyStatus.textContent = 'Selecione o texto do pedido e use a opção Copiar do dispositivo.';
