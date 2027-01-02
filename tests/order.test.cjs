@@ -6,7 +6,7 @@ const { runInNewContext } = require('node:vm');
 
 const source = readFileSync(join(__dirname, '..', 'js', 'order.js'), 'utf8');
 
-function montarPedido(search = '') {
+function montarPedido(search = '', clipboard = undefined) {
     const fields = { nome: 'Ana', cidade: 'Videira', telefone: '', email: '', observacoes: '' };
     let foco;
     const elements = new Map();
@@ -35,6 +35,7 @@ function montarPedido(search = '') {
     runInNewContext(source, {
         document: { querySelector: element, createElement: () => ({}) },
         location: { search }, URLSearchParams,
+        navigator: { clipboard }, window: {},
         FormData: class { get(key) { return fields[key]; } },
     });
     return { element, quantities, foco: () => foco, enviar: () => form.submit({ preventDefault() {} }), form };
@@ -72,4 +73,43 @@ test('alterar a quantidade atualiza os totais e oculta a prévia antiga', () => 
     assert.equal(element('.order-preview').hidden, true);
     enviar();
     assert.match(element('#order-message').textContent, /3 × Açaí/);
+});
+
+test('uma falha antiga não substitui a confirmação da cópia mais recente', async () => {
+    const tentativas = [];
+    const clipboard = {
+        writeText(text) {
+            return new Promise((resolve, reject) => tentativas.push({ text, resolve, reject }));
+        },
+    };
+    const { element, enviar } = montarPedido('?sabor=acai', clipboard);
+    enviar();
+    const copiar = element('#order-copy').click;
+    const anterior = copiar();
+    const atual = copiar();
+    assert.equal(tentativas[1].text, element('#order-message').textContent);
+    tentativas[1].resolve();
+    await atual;
+    tentativas[0].reject(new Error('Falha da primeira tentativa'));
+    await anterior;
+    assert.equal(element('#copy-status').textContent, 'Pedido copiado.');
+});
+
+test('sem área de transferência, orienta a pessoa a copiar o texto', async () => {
+    const { element, enviar } = montarPedido('?sabor=acai');
+    enviar();
+    await element('#order-copy').click();
+    assert.match(element('#copy-status').textContent, /Selecione o texto do pedido/);
+});
+
+test('ignora a confirmação de cópia cuja prévia foi ocultada por uma edição', async () => {
+    let concluir;
+    const clipboard = { writeText: () => new Promise(resolve => { concluir = resolve; }) };
+    const { element, enviar, form } = montarPedido('?sabor=acai', clipboard);
+    enviar();
+    const tentativa = element('#order-copy').click();
+    form.input();
+    concluir();
+    await tentativa;
+    assert.equal(element('#copy-status').textContent, '');
 });
